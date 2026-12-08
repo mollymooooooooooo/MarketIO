@@ -1,7 +1,7 @@
 
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
-import threading
 
 import pytest
 from django.db import connections
@@ -12,7 +12,6 @@ from apps.orders.models import Order
 from apps.orders.services import OrderService
 from apps.payments.models import Payment
 from tests.factories import ProductFactory, SKUFactory, UserFactory
-
 
 SHIPPING_PAYLOAD = {
     "full_name": "Мария Соколова",

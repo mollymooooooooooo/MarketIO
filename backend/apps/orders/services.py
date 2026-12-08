@@ -9,12 +9,11 @@ from rest_framework.exceptions import ValidationError
 
 from apps.carts.models import Cart, CartItem
 from apps.catalog.models import SKU
+from apps.notifications.models import Notification
+from apps.notifications.services import notify_user
 from apps.orders.models import Order, OrderItem
 from apps.users.models import User
 from apps.vendors.models import Vendor
-
-from apps.notifications.models import Notification
-from apps.notifications.services import notify_user
 
 logger = structlog.get_logger("apps.orders")
 

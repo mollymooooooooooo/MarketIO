@@ -4,11 +4,10 @@ from django.db import IntegrityError, transaction
 from django.utils.text import slugify
 from rest_framework.exceptions import ValidationError
 
-from apps.users.models import User
-from apps.vendors.models import Vendor
-
 from apps.notifications.models import Notification
 from apps.notifications.services import notify_admins, notify_user
+from apps.users.models import User
+from apps.vendors.models import Vendor
 
 logger = structlog.get_logger("apps.vendors")
 

@@ -1,7 +1,7 @@
 
+import re
 from datetime import date, timedelta
 from decimal import Decimal
-import re
 from typing import Any
 
 import structlog
