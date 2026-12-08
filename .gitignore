@@ -20,3 +20,12 @@ frontend/dist/
 .vscode/
 .idea/
 .DS_Store
+
+celerybeat-schedule*
+
+.coverage
+.pytest_cache/
+.ruff_cache/
+
+frontend/dist/
+*.tsbuildinfo
