@@ -7,6 +7,76 @@ import { authApi, cartApi } from "../api/endpoints";
 import { useNotifications } from "../hooks/useNotifications";
 import { useAuthStore } from "../store/authStore";
 
+const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
+  ORDER_STATUS: "Статус заказа",
+  NEW_ORDER: "Новый заказ",
+  ORDER_CREATED: "Новый заказ",
+  PAYMENT_STATUS: "Оплата",
+  NEW_REVIEW: "Новый отзыв",
+  VENDOR_STATUS: "Статус магазина",
+  SYSTEM: "Системное уведомление",
+};
+
+const ORDER_STATUS_LABELS: Record<string, string> = {
+  pending: "ожидает оплаты",
+  paid: "оплачен",
+  processing: "в сборке",
+  shipped: "отправлен",
+  delivered: "доставлен",
+  completed: "завершён",
+  cancelled: "отменён",
+  canceled: "отменён",
+};
+
+function formatNotificationType(type: string): string {
+  const normalized = type.trim().toUpperCase();
+  return NOTIFICATION_TYPE_LABELS[normalized] ?? type;
+}
+
+function formatNotificationMessage(payload: unknown): string {
+  let data: unknown = payload;
+
+  if (typeof data === "string") {
+    const trimmed = data.trim();
+    if (!trimmed) return "Новое уведомление";
+    try {
+      data = JSON.parse(trimmed);
+    } catch {
+      return trimmed;
+    }
+  }
+
+  if (data && typeof data === "object" && !Array.isArray(data)) {
+    const obj = data as Record<string, unknown>;
+
+    for (const key of ["message", "text", "detail", "title"]) {
+      const value = obj[key];
+      if (typeof value === "string" && value.trim()) {
+        return value;
+      }
+    }
+
+    const orderId = obj.order_id ?? obj.order;
+    const rawStatus = obj.new_status ?? obj.status;
+    if (orderId !== undefined && typeof rawStatus === "string") {
+      const statusLabel = ORDER_STATUS_LABELS[rawStatus.toLowerCase()] ?? rawStatus;
+      return `Заказ #${String(orderId)}: ${statusLabel}`;
+    }
+    if (orderId !== undefined) {
+      return `Обновление по заказу #${String(orderId)}`;
+    }
+
+    const entries = Object.entries(obj)
+      .filter(([, value]) => value !== null && value !== undefined && value !== "")
+      .map(([key, value]) => `${key}: ${String(value)}`);
+    if (entries.length > 0) {
+      return entries.join(" • ");
+    }
+  }
+
+  return "Новое уведомление";
+}
+
 export function Navbar() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -126,11 +196,15 @@ export function Navbar() {
                             n.is_read ? "opacity-60" : "bg-zinc-50/70 font-medium"
                           }`}
                         >
-                          <div className="flex items-center justify-between">
-                            <span className="uppercase tracking-wide text-zinc-500">{n.type}</span>
-                            {!n.is_read && <span className="h-2 w-2 rounded-full bg-blue-600" />}
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+                              {formatNotificationType(n.type)}
+                            </span>
+                            {!n.is_read && <span className="h-2 w-2 shrink-0 rounded-full bg-blue-600" />}
                           </div>
-                          <p className="mt-1 text-zinc-800">{JSON.stringify(n.payload)}</p>
+                          <p className="mt-1 leading-relaxed text-zinc-800">
+                            {formatNotificationMessage(n.payload)}
+                          </p>
                         </button>
                       ))
                     )}
