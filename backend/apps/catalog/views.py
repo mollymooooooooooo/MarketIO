@@ -230,6 +230,7 @@ class ProductViewSet(
             category=data["category"],
             name=data["name"],
             description=data.get("description", ""),
+            image_url=data.get("image_url", ""),
             slug=data.get("slug"),
             is_active=data.get("is_active", True),
             skus_data=data.get("skus", []),
@@ -248,6 +249,7 @@ class ProductViewSet(
             category=data.get("category"),
             name=data.get("name"),
             description=data.get("description"),
+            image_url=data.get("image_url"),
             slug=data.get("slug"),
             is_active=data.get("is_active"),
         )

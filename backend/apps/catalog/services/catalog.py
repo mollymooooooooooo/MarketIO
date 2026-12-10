@@ -136,6 +136,7 @@ class CatalogService:
         category: Category,
         name: str,
         description: str = "",
+        image_url: str = "",
         slug: str | None = None,
         is_active: bool = True,
         skus_data: list[dict[str, Any]] | None = None,
@@ -154,6 +155,7 @@ class CatalogService:
                 name=clean_name,
                 slug=resolved_slug,
                 description=description.strip(),
+                image_url=image_url.strip(),
                 is_active=is_active,
             )
         except IntegrityError as exc:
@@ -178,6 +180,7 @@ class CatalogService:
         category: Category | None = None,
         name: str | None = None,
         description: str | None = None,
+        image_url: str | None = None,
         slug: str | None = None,
         is_active: bool | None = None,
     ) -> Product:
@@ -193,6 +196,9 @@ class CatalogService:
         if description is not None:
             locked_product.description = description.strip()
             updated_fields.append("description")
+        if image_url is not None:
+            locked_product.image_url = image_url.strip()
+            updated_fields.append("image_url")
         if slug is not None and slug.strip():
             locked_product.slug = transliterate_slug(slug, fallback="product")
             updated_fields.append("slug")

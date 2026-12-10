@@ -138,6 +138,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "name",
             "slug",
             "description",
+            "image_url",
             "is_active",
             "category",
             "vendor",
@@ -185,6 +186,7 @@ class ProductCreateSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=255)
     slug = serializers.SlugField(max_length=280, required=False, allow_blank=True)
     description = serializers.CharField(required=False, allow_blank=True, default="")
+    image_url = serializers.URLField(max_length=500, required=False, allow_blank=True, default="")
     category_id = serializers.PrimaryKeyRelatedField(
         queryset=Category.objects.all(),
         source="category",
@@ -204,6 +206,7 @@ class ProductUpdateSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=255, required=False)
     slug = serializers.SlugField(max_length=280, required=False, allow_blank=True)
     description = serializers.CharField(required=False, allow_blank=True)
+    image_url = serializers.URLField(max_length=500, required=False, allow_blank=True)
     category_id = serializers.PrimaryKeyRelatedField(
         queryset=Category.objects.all(),
         source="category",

@@ -68,6 +68,7 @@ export interface components {
       name: string;
       slug: string;
       description: string;
+      image_url: string;
       is_active: boolean;
       category: components["schemas"]["Category"];
       vendor: components["schemas"]["ProductVendorBrief"];

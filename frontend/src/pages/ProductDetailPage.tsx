@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Star } from "lucide-react";
+import { ImageOff, Star } from "lucide-react";
 
 import { extractApiError } from "../api/client";
 import { cartApi, catalogApi } from "../api/endpoints";
@@ -19,6 +19,7 @@ export function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
 
   const productQuery = useQuery({
     queryKey: ["product", slug],
@@ -75,6 +76,7 @@ export function ProductDetailPage() {
   if (!product) return <p className="text-sm text-red-600">Товар не найден.</p>;
 
   const selectedSku = product.skus.find((s) => s.id === selectedSkuId) ?? null;
+  const showImage = Boolean(product.image_url) && failedImageUrl !== product.image_url;
 
   const handleReviewSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -84,19 +86,39 @@ export function ProductDetailPage() {
   return (
     <div className="space-y-10">
       <section className="grid grid-cols-1 gap-8 rounded-2xl border border-zinc-200 bg-white p-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <p className="text-xs text-zinc-500">{product.category.full_path}</p>
-          <h1 className="mt-1 text-2xl font-bold">{product.name}</h1>
-          <div className="mt-2 flex items-center gap-4 text-sm text-zinc-600">
-            <span>Продавец: <strong>{product.vendor.name}</strong></span>
-            <span className="flex items-center gap-1">
-              <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-              {product.avg_rating.toFixed(1)} ({product.reviews_count} отзывов)
-            </span>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-5 lg:col-span-2">
+          <div className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 md:col-span-2">
+            <div className="aspect-square w-full">
+              {showImage ? (
+                <img
+                  src={product.image_url}
+                  alt={product.name}
+                  onError={() => setFailedImageUrl(product.image_url)}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-zinc-400">
+                  <ImageOff className="h-10 w-10" />
+                  <span className="text-xs">Изображение отсутствует</span>
+                </div>
+              )}
+            </div>
           </div>
-          <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-zinc-700">
-            {product.description || "Описание отсутствует."}
-          </p>
+
+          <div className="md:col-span-3">
+            <p className="text-xs text-zinc-500">{product.category.full_path}</p>
+            <h1 className="mt-1 text-2xl font-bold">{product.name}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-zinc-600">
+              <span>Продавец: <strong>{product.vendor.name}</strong></span>
+              <span className="flex items-center gap-1">
+                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                {product.avg_rating.toFixed(1)} ({product.reviews_count} отзывов)
+              </span>
+            </div>
+            <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-zinc-700">
+              {product.description || "Описание отсутствует."}
+            </p>
+          </div>
         </div>
 
         <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5">

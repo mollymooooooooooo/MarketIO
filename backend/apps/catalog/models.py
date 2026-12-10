@@ -95,6 +95,7 @@ class Product(models.Model):
     name = models.CharField("Название", max_length=255)
     slug = models.SlugField("Slug", max_length=280, unique=True, db_index=True)
     description = models.TextField("Описание", blank=True, default="")
+    image_url = models.URLField("URL изображения", max_length=500, blank=True, default="")
     category = models.ForeignKey(
         Category,
         on_delete=models.PROTECT,
