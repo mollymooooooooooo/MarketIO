@@ -7,15 +7,19 @@ export default defineConfig({
     host: true,
     port: 5173,
     allowedHosts: true,
-    proxy: {
-      "/api": {
-        target: "http://backend:8000",
-        changeOrigin: true,
-      },
-      "/ws": {
-        target: "ws://backend:8000",
-        ws: true,
-      },
-    },
+    hmr: {
+      overlay: false,
   },
+  fs: {
+    deny: [
+      ".env",
+      ".env.*",
+      "*.{crt,pem}",
+      "**/.git/**",
+      "**/Dockerfile*",
+      "**/docker-compose*",
+      "**/package*.json",
+    ],
+  },
+},
 });
